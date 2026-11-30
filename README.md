@@ -2,6 +2,8 @@
 
 **Build GPUI-based desktop apps with Vue 3 and TypeScript — without a browser shell.**
 
+**[Official website](https://liuyanghejerry.github.io/gpuiv/en/)**
+
 **English** · [简体中文](README.zh-CN.md)
 
 GPUIV is a Vue 3 custom renderer for [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), the UI framework behind Zed. Write your application with Vue components, reactivity, and TSX; GPUI handles flexbox layout and GPU painting through Metal, DirectX, or Vulkan. No browser DOM, Chromium, or WebView is involved in rendering.
