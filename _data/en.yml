@@ -1,0 +1,66 @@
+lang: en
+title: GPUIV · Native desktop apps with Vue 3
+description: Build native desktop interfaces in Vue 3, TypeScript, and TSX. GPUI paints your application on macOS, Windows, and Linux.
+alternate: 简体中文
+alternate_lang: zh-CN
+alternate_path: /
+skip: Skip to content
+home: GPUIV home
+nav: Main navigation
+examples: Showcase
+start: Quick start
+docs: Docs
+hero_first: Vue for the
+hero_accent: native desktop.
+intro: Write your interface in Vue 3 and TypeScript. GPUI, the engine behind the Zed editor, handles layout and paints each frame directly to a desktop window.
+install: Install dependencies
+copy: Copy
+copied: Copied
+copy_error: Select and copy the code
+pipeline: Rendering pipeline
+platforms: Desktop platforms and graphics backends
+gallery_intro: See how the same renderer handles long conversations, editable documents, and pixel blending.
+gallery_link: Full demo gallery
+gallery_path: docs/demo-gallery.md
+choose_demo: Choose an example
+source: View source
+full_image: View full image
+demo:
+  chat:
+    tab: Chat workspace
+    title: AI chat workspace
+    text: Select Markdown, read a code diff, and reply in the native composer. A virtual list keeps long conversation histories scrollable.
+    alt: GPUIV chat workspace with a conversation sidebar, highlighted diff, and native composer
+  editor:
+    tab: Markdown editor
+    title: Native Markdown editor
+    text: Edit rich text or switch to Markdown source. Jump between headings, toggle tasks, and search a document that mixes Chinese and English.
+    alt: Native Markdown editor with bilingual paragraphs, a task list, and a document outline
+  canvas:
+    tab: Canvas 2D
+    title: Canvas blend modes
+    text: Draw with the familiar 2D context. Compare multiply, screen, hue, and other blend modes, then export the canvas as a PNG.
+    alt: Eight Canvas blend modes drawn against the same background color
+  mini-dsh:
+    tab: mini dsh
+    title: mini dsh desktop client
+    text: This standalone app pairs GPUIV with Animal Island components for DeepSeek Harness. Session history, tool calls, and streaming responses share one native window.
+    alt: mini dsh desktop client showing session history, a tool timeline, and a message composer
+start_title: Open your first window.
+start_intro: Create a project with Bun, configure JSX, and save the component shown in the file tabs. Then run the app.
+type_before: For editor type hints, save
+type_after: as gpuiv.d.ts in your project root.
+bun: Install Bun
+guide: Full setup guide
+guide_path: README.md#quick-start
+steps: Project files and commands
+shell: Terminal
+run: Run the app
+docs_title: Developer docs
+api: API reference
+api_text: Look up native elements, styles, events, and window APIs.
+architecture: Renderer architecture
+architecture_text: Follow a Vue state update from a component to the GPU.
+support: Platform support
+support_text: Check feature availability and experimental limits across platforms.
+fork: GPUIV is an independently maintained Vue 3 fork of GPUIX.

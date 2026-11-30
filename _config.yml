@@ -1,0 +1,7 @@
+title: GPUIV
+url: https://liuyanghejerry.github.io
+baseurl: /gpuiv
+repo: https://github.com/liuyanghejerry/gpuiv
+exclude:
+  - README.md
+  - LICENSE

@@ -1,0 +1,16 @@
+- id: chat
+  file: examples/chat.tsx
+  width: 1600
+  height: 1000
+- id: editor
+  file: examples/markdown-editor.tsx
+  width: 1600
+  height: 1185
+- id: canvas
+  file: examples/canvas-blends.tsx
+  width: 1160
+  height: 1040
+- id: mini-dsh
+  repository: https://github.com/liuyanghejerry/mini-dsh
+  width: 1600
+  height: 1120

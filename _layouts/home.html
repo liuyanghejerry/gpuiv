@@ -1,0 +1,217 @@
+{% assign t = site.data[page.locale] -%}
+{% assign assets = '/assets' | relative_url -%}
+{% assign source = site.repo | append: '/blob/main/' -%}
+<!doctype html>
+<html lang="{{ t.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c110e">
+  <title>{{ t.title | escape }}</title>
+  <meta name="description" content="{{ t.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <link rel="alternate" hreflang="zh-CN" href="{{ '/' | absolute_url }}">
+  <link rel="alternate" hreflang="en" href="{{ '/en/' | absolute_url }}">
+  <link rel="alternate" hreflang="x-default" href="{{ '/' | absolute_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GPUIV">
+  <meta property="og:title" content="{{ t.title | escape }}">
+  <meta property="og:description" content="{{ t.description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:image" content="{{ '/assets/render-stack.webp' | absolute_url }}">
+  <link rel="icon" href="{{ assets }}/mark.png" type="image/png">
+  <link rel="preload" as="font" type="font/woff2" href="{{ assets }}/fonts/geist.woff2" crossorigin>
+  <link rel="stylesheet" href="{{ assets }}/site.css">
+  <script src="{{ assets }}/site.js" defer></script>
+</head>
+<body id="top" data-copied="{{ t.copied | escape }}" data-copy-error="{{ t.copy_error | escape }}">
+  <a class="skip" href="#main">{{ t.skip }}</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#top" aria-label="{{ t.home }}">
+        <img src="{{ assets }}/mark.png" width="31" height="31" alt="">GPUIV
+      </a>
+      <nav class="top-nav" aria-label="{{ t.nav }}">
+        <a href="#showcase">{{ t.examples }}</a>
+        <a href="#start">{{ t.start }}</a>
+        <a href="#docs">{{ t.docs }}</a>
+      </nav>
+      <div class="header-actions">
+        <a class="locale" data-locale href="{{ t.alternate_path | relative_url }}" lang="{{ t.alternate_lang }}" hreflang="{{ t.alternate_lang }}">
+          <span class="icon globe" aria-hidden="true"></span>{{ t.alternate }}
+        </a>
+        <a class="github" href="{{ site.repo }}" aria-label="GitHub">
+          <span class="icon git" aria-hidden="true"></span><span class="git-label">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap hero-body">
+        <div class="hero-copy">
+          <p class="stack-label"><span aria-hidden="true"></span>Vue 3<span class="label-slash" aria-hidden="true">/</span>GPUI</p>
+          <h1 id="headline">{{ t.hero_first }}<br><em>{{ t.hero_accent }}</em></h1>
+          <p class="intro">{{ t.intro }}</p>
+          <div class="hero-actions">
+            <a class="primary" href="#start"><span class="icon terminal" aria-hidden="true"></span>{{ t.start }}</a>
+            <div class="install">
+              <code id="install-command">bun add @gpuiv/vue vue</code>
+              <button class="copy-icon" data-copy="install-command" aria-label="{{ t.copy }} · {{ t.install }}" title="{{ t.copy }}">
+                <span class="icon copy" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <figure class="hero-art">
+          <div class="art-field">
+            <img src="{{ assets }}/render-stack.webp" srcset="{{ assets }}/render-stack-small.webp 720w, {{ assets }}/render-stack.webp 1380w"
+              sizes="(max-width: 760px) 90vw, (max-width: 1440px) 50vw, 680px" width="1380" height="1104" alt="" fetchpriority="high">
+          </div>
+          <figcaption aria-label="{{ t.pipeline }}">
+            <span>Vue 3</span><i aria-hidden="true"></i><span>Rust</span><i aria-hidden="true"></i><span>GPUI</span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="platform-strip">
+        <ul class="wrap platforms" aria-label="{{ t.platforms }}">
+          <li><span class="icon apple" aria-hidden="true"></span><strong>macOS</strong><span>Metal</span></li>
+          <li><span class="icon windows" aria-hidden="true"></span><strong>Windows</strong><span>DirectX</span></li>
+          <li><span class="icon linux" aria-hidden="true"></span><strong>Linux</strong><span>Vulkan</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="showcase" class="section showcase" aria-labelledby="showcase-heading">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <h2 id="showcase-heading">{{ t.examples }}</h2>
+            <p>{{ t.gallery_intro }}</p>
+          </div>
+          <a class="text-link" href="{{ source }}{{ t.gallery_path }}"><span class="icon grid" aria-hidden="true"></span>{{ t.gallery_link }}</a>
+        </div>
+        <div class="gallery" data-tabs>
+          <div class="gallery-tabs" data-tab-list role="group" aria-label="{{ t.choose_demo }}">
+            {% for demo in site.data.demos %}{% assign item = t.demo[demo.id] %}
+            <a href="#demo-{{ demo.id }}" id="tab-{{ demo.id }}">{{ item.tab }}</a>
+            {% endfor %}
+          </div>
+          {% for demo in site.data.demos %}
+          {% assign item = t.demo[demo.id] %}
+          <article id="demo-{{ demo.id }}" class="demo" data-panel>
+            <div class="demo-info">
+              <span class="demo-format"><span class="icon code" aria-hidden="true"></span> {% if demo.file %}{{ demo.file | split: '/' | last }}{% else %}mini-dsh{% endif %}</span>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.text }}</p>
+              <a class="source-link" href="{% if demo.repository %}{{ demo.repository }}{% else %}{{ source }}{{ demo.file }}{% endif %}">
+                <span class="icon git" aria-hidden="true"></span>{{ t.source }}
+              </a>
+            </div>
+            <a class="demo-shot" href="{{ assets }}/{{ demo.id }}.webp" aria-label="{{ t.full_image }} · {{ item.title }}">
+              <img src="{{ assets }}/{{ demo.id }}.webp" alt="{{ item.alt | escape }}" loading="lazy" width="{{ demo.width }}" height="{{ demo.height }}">
+              <span class="zoom" aria-hidden="true"><span class="icon magnify"></span></span>
+            </a>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section id="start" class="section start-section" aria-labelledby="start-heading">
+      <div class="wrap start-grid">
+        <div class="start-info">
+          <p class="section-label"><span aria-hidden="true"></span>{{ t.start }}</p>
+          <h2 id="start-heading">{{ t.start_title }}</h2>
+          <p>{{ t.start_intro }}</p>
+          <p>{{ t.type_before }} <a class="inline-code" href="{{ source }}examples/shims.d.ts">shims.d.ts</a> {{ t.type_after }}</p>
+          <div class="guide-links">
+            <a class="text-link" href="{{ source }}{{ t.guide_path }}"><span class="icon book" aria-hidden="true"></span>{{ t.guide }}</a>
+            <a class="quiet-link" href="https://bun.sh/">{{ t.bun }}</a>
+          </div>
+        </div>
+        <div class="workbench" data-tabs>
+          <div class="file-tabs" data-tab-list role="group" aria-label="{{ t.steps }}">
+            <a href="#setup-terminal" id="tab-terminal">{{ t.shell }}</a>
+            <a href="#setup-config" id="tab-config">tsconfig.json</a>
+            <a href="#setup-app" id="tab-app">app.tsx</a>
+          </div>
+          <div class="code-panel" data-panel id="setup-terminal">
+            <button data-copy-panel aria-label="{{ t.copy }} · {{ t.shell }}"><span class="icon copy" aria-hidden="true"></span>{{ t.copy }}</button>
+{% highlight bash %}
+mkdir my-gpuiv-app
+cd my-gpuiv-app
+bun init -y
+bun add @gpuiv/vue vue
+{% endhighlight %}
+          </div>
+          <div class="code-panel" data-panel id="setup-config">
+            <button data-copy-panel aria-label="{{ t.copy }} · tsconfig.json"><span class="icon copy" aria-hidden="true"></span>{{ t.copy }}</button>
+{% highlight json %}
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "vue",
+    "strict": true,
+    "skipLibCheck": true
+  }
+}
+{% endhighlight %}
+          </div>
+          <div class="code-panel" data-panel id="setup-app">
+            <button data-copy-panel aria-label="{{ t.copy }} · app.tsx"><span class="icon copy" aria-hidden="true"></span>{{ t.copy }}</button>
+{% highlight tsx %}
+{% raw %}import { defineComponent, ref } from 'vue'
+import { createApp } from '@gpuiv/vue'
+
+const Counter = defineComponent({
+  setup() {
+    const count = ref(0)
+    return () => (
+      <div onClick={() => count.value++}
+        style={{ padding: 24, backgroundColor: '#cbfa78' }}>
+        <text style={{ color: '#17231b', fontSize: 24 }}>
+          {`Count: ${count.value}`}
+        </text>
+      </div>
+    )
+  },
+})
+
+createApp(Counter, { title: 'Hello, GPUIV' }){% endraw %}
+{% endhighlight %}
+          </div>
+          <div class="run-line">
+            <span>{{ t.run }}</span><code id="run-command">bun --hot app.tsx</code>
+            <button class="copy-icon" data-copy="run-command" aria-label="{{ t.copy }} · {{ t.run }}" title="{{ t.copy }}"><span class="icon copy" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="docs" class="section docs-section" aria-labelledby="docs-heading">
+      <div class="wrap">
+        <h2 id="docs-heading">{{ t.docs_title }}</h2>
+        <div class="doc-list">
+          <a href="{{ source }}docs/reference.md"><span class="doc-icon icon book" aria-hidden="true"></span><h3>{{ t.api }}</h3><p>{{ t.api_text }}</p></a>
+          <a href="{{ source }}docs/architecture.md"><span class="doc-icon icon layers" aria-hidden="true"></span><h3>{{ t.architecture }}</h3><p>{{ t.architecture_text }}</p></a>
+          <a href="{{ source }}docs/status.md"><span class="doc-icon icon monitor" aria-hidden="true"></span><h3>{{ t.support }}</h3><p>{{ t.support_text }}</p></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="wordmark" href="#top" aria-label="{{ t.home }}"><img src="{{ assets }}/mark.png" width="25" height="25" alt="">GPUIV</a>
+      <p>{{ t.fork }}</p>
+      <a href="{{ source }}LICENSE">Apache-2.0</a>
+      <a href="{{ site.repo }}">GitHub</a>
+    </div>
+  </footer>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
