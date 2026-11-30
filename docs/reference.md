@@ -2399,6 +2399,80 @@ not premultiplied. ffmpeg (`-pix_fmt bgra`) and VideoToolbox can produce BGRA
 directly. node-canvas `toBuffer('raw')` also produces BGRA, but its alpha is
 premultiplied, so use that raw buffer only for opaque canvases.
 
+#### Play a video
+
+The same call plays video. [Mediabunny](https://mediabunny.dev) decodes the
+file through the WebCodecs `VideoDecoder` and `AudioDecoder`, like in a
+browser. Bun and Node have no WebCodecs, so import the
+[`@napi-rs/webcodecs`](https://github.com/Brooooooklyn/webcodecs-node) polyfill
+first. It installs a native implementation on `globalThis`. Each frame is
+copied out as BGRA and uploaded from `onMounted` or another point after the
+`<img>` ref has mounted:
+
+```ts
+import '@napi-rs/webcodecs/polyfill' // before Mediabunny decodes anything
+import { ALL_FORMATS, FilePathSource, Input, VideoSampleSink } from 'mediabunny'
+
+const input = new Input({ source: new FilePathSource('clip.mp4'), formats: ALL_FORMATS })
+const track = (await input.getPrimaryVideoTrack())!
+const width = await track.getDisplayWidth()
+const height = await track.getDisplayHeight()
+const bgra = new Uint8Array(width * height * 4)
+
+for await (const sample of new VideoSampleSink(track).samples()) {
+  await sample.copyTo(bgra, { format: 'BGRA' })
+  img.value?.setImagePixels?.(width, height, bgra, { format: 'bgra' })
+  sample.close()
+  // wait until sample.timestamp on your playback clock
+}
+```
+
+The upload is a CPU copy per frame: about 3 ms for 1080p on an M-series Mac.
+Frames are copied as stored, so rotation metadata (common in phone videos) is
+not applied. There is no zero-copy GPU video surface yet
+([upstream #92](https://github.com/remorses/gpuix/issues/92)).
+
+GPUIV has no audio API. Sound goes through
+[`node-web-audio-api`](https://github.com/ircam-ismm/node-web-audio-api), which
+loads in Bun. Turn each `AudioSample` into an `AudioBuffer` and schedule it on
+the `AudioContext`. Then use `AudioContext.currentTime` as the **one clock** for
+both tracks, so frames wait for the sound and never drift:
+
+```ts
+import { AudioSampleSink } from 'mediabunny'
+import { AudioBuffer, AudioContext } from 'node-web-audio-api'
+
+const ctx = new AudioContext()
+const origin = ctx.currentTime // media time 0 plays at this context time
+
+for await (const sample of new AudioSampleSink(audioTrack).samples()) {
+  const buffer = new AudioBuffer({
+    numberOfChannels: sample.numberOfChannels,
+    length: sample.numberOfFrames,
+    sampleRate: sample.sampleRate,
+  })
+  for (let i = 0; i < sample.numberOfChannels; i++) {
+    const channel = new Float32Array(sample.numberOfFrames)
+    sample.copyTo(channel, { planeIndex: i, format: 'f32-planar' })
+    buffer.copyToChannel(channel, i)
+  }
+  const node = ctx.createBufferSource()
+  node.buffer = buffer
+  node.connect(ctx.destination)
+  node.start(origin + sample.timestamp)
+  sample.close()
+}
+
+// the video loop shows a frame once its timestamp is due on the same clock
+const mediaTime = () => ctx.currentTime - ctx.outputLatency - origin
+```
+
+The [video player example](../examples/video-player.tsx) adds the rest: it
+schedules audio one second ahead, stops queued buffers on pause and seek, drops
+late frames, and draws the controls. Run it with
+`bun --hot video-player.tsx [file-or-url]`. Without an argument it streams the
+CC BY 3.0 Sintel trailer.
+
 ### `<svg>`
 
 `<svg>` uses GPUI's **monochrome icon renderer**. The file is drawn as a single

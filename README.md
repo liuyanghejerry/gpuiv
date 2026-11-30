@@ -77,6 +77,7 @@ bun --hot chat.tsx
 | [Native text](examples/native-text.tsx) | `bun --hot native-text.tsx` | Compare Markdown, code, and native diff rendering |
 | [Paint](examples/paint.tsx) | `bun --hot paint.tsx` | Draw, erase, make shapes, undo / redo |
 | [ANSI log](examples/ansi-log.tsx) | `bun --hot ansi-log.tsx` | Stream colored output into a selectable virtualized log |
+| [Video player](examples/video-player.tsx) | `bun --hot video-player.tsx [file-or-url]` | Play WebCodecs-decoded video with synchronized audio, seeking, skip, and mute controls |
 | [Multiple windows](examples/window-resize.tsx) | `bun --hot window-resize.tsx` | Resize two independent desktop windows |
 
 [Browse all examples](examples/), including [error boundaries](examples/error-handling.tsx), [file opening](examples/open-files.tsx), [single-instance apps](examples/single-instance.tsx), and [macOS window vibrancy](examples/blurred-window.tsx). To regenerate the curated screenshots on macOS or Windows, run `bun scripts/screenshots.ts` after building the repository.
