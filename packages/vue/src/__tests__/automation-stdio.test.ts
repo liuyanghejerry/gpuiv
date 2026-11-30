@@ -26,6 +26,7 @@ function fakeRenderer(): TestAutomationRenderer {
     nativeSimulateKeyDown() {},
     nativeSimulateKeyUp() {},
     scrollTo() {},
+    scrollIntoView() {},
     getScrollOffset: () => null,
     getAllText: () => [`clicks:${clicks}`],
     getPaintedText: () => [`clicks:${clicks}`],

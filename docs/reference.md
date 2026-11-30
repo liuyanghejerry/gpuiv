@@ -3033,6 +3033,11 @@ createTestApp()              launch({ command, args })
 focused editor contents. `press('enter')` sends one key. `waitFor()` polls until
 exactly one match exists.
 
+`locator.scrollIntoView()` scrolls the element's nearest scroll parent until it
+is visible, using the same renderer command as a host ref. It needs no painted
+bounds first, so it can reveal below-the-fold content before `click()` instead
+of hand-rolling wheel loops.
+
 ### Addressing another window
 
 Every window created with `createWindow()` answers on the same automation
