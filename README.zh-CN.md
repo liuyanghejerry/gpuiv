@@ -77,6 +77,7 @@ bun --hot chat.tsx
 | [Native Text](examples/native-text.tsx) | `bun --hot native-text.tsx` | 对比 Markdown、代码和原生 Diff 渲染 |
 | [画图](examples/paint.tsx) | `bun --hot paint.tsx` | 绘画、擦除、创建图形、撤销与重做 |
 | [ANSI 日志](examples/ansi-log.tsx) | `bun --hot ansi-log.tsx` | 将彩色输出流式写入可选择文本的虚拟化日志 |
+| [视频播放器](examples/video-player.tsx) | `bun --hot video-player.tsx [file-or-url]` | 播放 WebCodecs 解码的视频，体验同步音频、拖动进度、快进快退和静音控制 |
 | [多窗口](examples/window-resize.tsx) | `bun --hot window-resize.tsx` | 调整两个独立桌面窗口的大小 |
 
 [浏览全部示例](examples/)，还包括[错误边界](examples/error-handling.tsx)、[文件打开](examples/open-files.tsx)、[单实例应用](examples/single-instance.tsx)和 [macOS 窗口毛玻璃效果](examples/blurred-window.tsx)。完成源码构建后，可在 macOS 或 Windows 上运行 `bun scripts/screenshots.ts` 重新生成这组精选截图。
