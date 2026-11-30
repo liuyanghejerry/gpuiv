@@ -120,6 +120,7 @@ export interface TestAutomationRenderer {  nativeSimulateClick(
   ): void
   nativeSimulateKeyUp(elementId: number, keystroke: string): void
   scrollTo(elementId: number, x: number, y: number): void
+  scrollIntoView(elementId: number): void
   getScrollOffset(elementId: number): [number, number] | null
   getAllText(): string[]
   getPaintedText(): string[]
@@ -266,6 +267,10 @@ export class InProcessBackend extends ValidatedAutomationBackend {
     },
     scrollTo: (params) => {
       this.renderer.scrollTo(params.elementId, params.x, params.y)
+      return { ok: true as const }
+    },
+    scrollIntoView: (params) => {
+      this.renderer.scrollIntoView(params.elementId)
       return { ok: true as const }
     },
     getScrollOffset: (params) => ({
@@ -548,6 +553,13 @@ export class Locator {
   /** Send one wheel event over the centre of this element. */
   async wheel(deltaX: number, deltaY: number, options: MouseOptions = {}): Promise<void> {
     await this.app.mouse.wheel(await this.center(), deltaX, deltaY, options)
+  }
+
+  /** Reveal this element through its nearest scroll parent, without requiring
+   *  painted bounds before the scroll. */
+  async scrollIntoView(): Promise<void> {
+    const node = await this.element()
+    await this.app.call("scrollIntoView", { elementId: node.id })
   }
 
   /** Send one pinch step over the centre of this element. Send a "started"
@@ -941,6 +953,7 @@ export interface LiveAutomationRenderer {
   focusElement(elementId: number): void
   blur(): void
   scrollTo(elementId: number, x: number, y: number): void
+  scrollIntoView(elementId: number): void
   getScrollOffset(elementId: number): number[] | null
   getAllText(): string[]
   getPaintedText(): string[]
@@ -1018,6 +1031,7 @@ export function liveRendererAsTest(
       afterInput()
     },
     scrollTo: (id, x, y) => renderer.scrollTo(id, x, y),
+    scrollIntoView: (id) => renderer.scrollIntoView(id),
     getScrollOffset: (id) => {
       const offset = renderer.getScrollOffset(id)
       return offset ? [offset[0], offset[1]] : null

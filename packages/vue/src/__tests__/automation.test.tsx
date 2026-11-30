@@ -172,4 +172,26 @@ describeNative("automation surface (vue)", () => {
     })
     app.unmount()
   })
+
+  it("scrolls a below-the-fold locator into view", async () => {
+    const App = defineComponent({
+      setup() {
+        return () => (
+          <div testId="scroller" style={{ width: 200, height: 100, overflow: "scroll" }}>
+            <div style={{ height: 200 }} />
+            <div testId="target" style={{ height: 40, width: 100 }}>
+              <text>deep content</text>
+            </div>
+          </div>
+        )
+      },
+    })
+    const app = createTestApp(App)
+    const automation = await connectTest(app.renderer, app.settle)
+    const scroller = await automation.getByTestId("scroller").element()
+    expect(app.renderer.getScrollOffset(scroller.id)).toEqual([0, 0])
+    await automation.getByTestId("target").scrollIntoView()
+    expect(app.renderer.getScrollOffset(scroller.id)![1]).toBeLessThan(0)
+    app.unmount()
+  })
 })

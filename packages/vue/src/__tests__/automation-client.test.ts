@@ -90,6 +90,9 @@ class FakeRenderer implements TestAutomationRenderer {
   scrollTo(elementId: number, x: number, y: number) {
     this.record("scrollTo", elementId, x, y)
   }
+  scrollIntoView(elementId: number) {
+    this.record("scrollIntoView", elementId)
+  }
   getScrollOffset(elementId: number): [number, number] | null {
     return this.scrollOffsets.get(elementId) ?? null
   }
@@ -236,14 +239,15 @@ describe("connectTest / InProcessBackend", () => {
     ])
   })
 
-  it("focus, blur, scrollTo, and scroll offset", async () => {
+  it("focus, blur, scroll commands, and scroll offset", async () => {
     const { app, fake } = await makeApp()
     await app.call("focus", { elementId: 6 })
     await app.call("blur", {})
     await app.call("scrollTo", { elementId: 6, x: 4, y: 5 })
+    await app.getByTestId("name").scrollIntoView()
     expect(await app.call("getScrollOffset", { elementId: 6 })).toEqual({ offset: [3, 7] })
     expect(await app.call("getScrollOffset", { elementId: 99 })).toEqual({ offset: null })
-    expect(fake.names()).toEqual(["focus", "blur", "scrollTo"])
+    expect(fake.names()).toEqual(["focus", "blur", "scrollTo", "scrollIntoView"])
   })
 
   it("tolerates a renderer without optional focus methods", async () => {
@@ -699,6 +703,7 @@ describe("liveRendererAsTest", () => {
       focusElement: (id) => record("focus", id),
       blur: () => record("blur"),
       scrollTo: (id, x, y) => record("scrollTo", id, x, y),
+      scrollIntoView: (id) => record("scrollIntoView", id),
       getScrollOffset: (id) => (id === 1 ? [3, 4] : null),
       getAllText: () => ["a"],
       getPaintedText: () => ["p"],
@@ -781,6 +786,7 @@ describe("liveRendererAsTest", () => {
     const { renderer, calls } = liveFake()
     const t = liveRendererAsTest(renderer)
     t.scrollTo(7, 1, 2)
+    t.scrollIntoView(7)
     expect(t.getScrollOffset(1)).toEqual([3, 4])
     expect(t.getScrollOffset(2)).toBeNull()
     expect(t.getAllText()).toEqual(["a"])
@@ -798,6 +804,7 @@ describe("liveRendererAsTest", () => {
     t.blur?.()
     expect(calls.map(([name]) => name)).toEqual([
       "scrollTo",
+      "scrollIntoView",
       "clearSelection",
       "screenshot",
       "focus",
