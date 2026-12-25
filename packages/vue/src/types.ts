@@ -78,6 +78,25 @@ export interface Outline {
   offset?: number
 }
 
+/** Post-layout translation and scale (`StyleDesc.transform`), matching GPUI's
+ *  `ElementTransform` model. No rotation: quads and shadows only transform
+ *  their bounds. Layout is untouched; paint, clipping and hit testing move
+ *  together. */
+export interface TransformStyle {
+  /** Horizontal offset in pixels. Default 0. */
+  translateX?: number
+  /** Vertical offset in pixels. Default 0. */
+  translateY?: number
+  /** Horizontal scale factor. Default 1. */
+  scaleX?: number
+  /** Vertical scale factor. Default 1. */
+  scaleY?: number
+  /** Origin x as a fraction of element width (0 = left, 0.5 = center). Default 0. */
+  originX?: number
+  /** Origin y as a fraction of element height (0 = top, 0.5 = center). Default 0. */
+  originY?: number
+}
+
 export interface LinearGradientStop {
   color: string
   /** Position along the gradient from 0 to 1. */
@@ -185,6 +204,8 @@ export interface StyleDesc {
   backgroundColor?: string
   color?: string
   opacity?: number
+  /** Post-layout pan/zoom of a `div` or `text` subtree (translate, then scale). */
+  transform?: TransformStyle
   /** CSS filter list. Currently consumed by `<img>`; other elements ignore it. */
   filter?: string
 

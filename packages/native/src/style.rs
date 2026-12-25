@@ -76,6 +76,64 @@ pub struct OutlineValue {
     pub offset: f64,
 }
 
+/// Post-layout translation, scale, and origin (fractions of element bounds).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TransformValue {
+    pub translate_x: Option<f64>,
+    pub translate_y: Option<f64>,
+    pub scale_x: Option<f64>,
+    pub scale_y: Option<f64>,
+    pub origin_x: Option<f64>,
+    pub origin_y: Option<f64>,
+}
+
+impl TransformValue {
+    fn components(&self) -> (f32, f32, f32, f32, f32, f32) {
+        (
+            self.translate_x.unwrap_or(0.0) as f32,
+            self.translate_y.unwrap_or(0.0) as f32,
+            self.scale_x.unwrap_or(1.0) as f32,
+            self.scale_y.unwrap_or(1.0) as f32,
+            self.origin_x.unwrap_or(0.0) as f32,
+            self.origin_y.unwrap_or(0.0) as f32,
+        )
+    }
+
+    /// The GPUI `ElementTransform` in the same builder order as its README
+    /// example: origin, then translate, then scale (CSS translate-then-scale).
+    pub fn to_element_transform(&self) -> gpui::ElementTransform {
+        let (tx, ty, sx, sy, ox, oy) = self.components();
+        gpui::ElementTransform::default()
+            .origin(gpui::point(ox, oy))
+            .translate(gpui::point(gpui::px(tx), gpui::px(ty)))
+            .scale(gpui::size(sx, sy))
+    }
+
+    /// Logical-pixel matrix mapping this element's layout `bounds` to its
+    /// painted box, matching GPUI's `ElementTransform::resolve` (minus its
+    /// device scale factor, which cancels out in logical coordinates).
+    pub fn to_logical_matrix(
+        &self,
+        bounds: gpui::Bounds<gpui::Pixels>,
+    ) -> gpui::TransformationMatrix {
+        let (tx, ty, sx, sy, ox, oy) = self.components();
+        let origin_x = f32::from(bounds.origin.x) + f32::from(bounds.size.width) * ox;
+        let origin_y = f32::from(bounds.origin.y) + f32::from(bounds.size.height) * oy;
+        let translation = |x: f32, y: f32| gpui::TransformationMatrix {
+            rotation_scale: [[1.0, 0.0], [0.0, 1.0]],
+            translation: [x, y],
+        };
+        let inner = gpui::TransformationMatrix {
+            rotation_scale: [[sx, 0.0], [0.0, sy]],
+            translation: [tx, ty],
+        };
+        translation(origin_x, origin_y)
+            .compose(inner)
+            .compose(translation(-origin_x, -origin_y))
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LinearGradientStopValue {
@@ -243,6 +301,7 @@ pub struct StyleDesc {
     pub background_color: Option<String>,
     pub color: Option<String>,
     pub opacity: Option<f64>,
+    pub transform: Option<TransformValue>,
     /// CSS filter list. Consumed by `<img>`; other elements ignore it.
     pub filter: Option<String>,
 
@@ -469,6 +528,57 @@ pub struct EdgeInsets {
 mod tests {
     use super::*;
     use gpui::Styled;
+
+    #[test]
+    fn transform_value_parses_camel_case_and_applies_element_transform() {
+        let desc: StyleDesc = serde_json::from_str(
+            r##"{"transform":{"translateX":10,"translateY":20,"scaleX":2,"scaleY":3,"originX":0.5,"originY":0.25}}"##,
+        )
+        .unwrap();
+        let value = desc.transform.as_ref().unwrap();
+        let mut el = gpui::div().transform(value.to_element_transform());
+        assert!(el.style().transform.is_some());
+
+        let matrix = value.to_logical_matrix(gpui::Bounds {
+            origin: gpui::point(gpui::px(100.0), gpui::px(50.0)),
+            size: gpui::size(gpui::px(80.0), gpui::px(40.0)),
+        });
+        // Origin point (140, 60) maps to origin + translate = (150, 80).
+        let origin_mapped = matrix.apply(gpui::point(gpui::px(140.0), gpui::px(60.0)));
+        assert!((f32::from(origin_mapped.x) - 150.0).abs() < 1e-4);
+        assert!((f32::from(origin_mapped.y) - 80.0).abs() < 1e-4);
+        // Local vector (-40, -10) from origin scales by (2, 3) before translation.
+        let corner_mapped = matrix.apply(gpui::point(gpui::px(100.0), gpui::px(50.0)));
+        assert!((f32::from(corner_mapped.x) - 70.0).abs() < 1e-4);
+        assert!((f32::from(corner_mapped.y) - 50.0).abs() < 1e-4);
+
+        // Partial input defaults translate to 0, scale to 1, origin to (0, 0):
+        // scaling about the top-left leaves it fixed and scales the far corner.
+        let partial: TransformValue =
+            serde_json::from_str(r#"{"scaleX":2}"#).unwrap();
+        let bounds = gpui::Bounds {
+            origin: gpui::point(gpui::px(30.0), gpui::px(40.0)),
+            size: gpui::size(gpui::px(10.0), gpui::px(10.0)),
+        };
+        let m = partial.to_logical_matrix(bounds);
+        let top_left = m.apply(gpui::point(gpui::px(30.0), gpui::px(40.0)));
+        assert!((f32::from(top_left.x) - 30.0).abs() < 1e-4);
+        assert!((f32::from(top_left.y) - 40.0).abs() < 1e-4);
+        let far_corner = m.apply(gpui::point(gpui::px(40.0), gpui::px(50.0)));
+        assert!((f32::from(far_corner.x) - 50.0).abs() < 1e-4);
+        assert!((f32::from(far_corner.y) - 50.0).abs() < 1e-4);
+
+        let unit = TransformValue {
+            translate_x: None,
+            translate_y: None,
+            scale_x: None,
+            scale_y: None,
+            origin_x: None,
+            origin_y: None,
+        }
+        .to_logical_matrix(bounds);
+        assert_eq!(unit, gpui::TransformationMatrix::unit());
+    }
 
     fn with_fill(fill: &str) -> StyleDesc {
         StyleDesc {

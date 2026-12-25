@@ -77,22 +77,33 @@ pub fn track_own_bounds<E: gpui::InteractiveElement>(el: E, id: u64) -> E {
 /// children, so a hidden element reports no box and fires no `onLayout`. A
 /// canvas child cannot work around that: it is never painted either.
 ///
-/// The box is the border box, which is what a DOM `getBoundingClientRect`
-/// reports. `bounds_tracker` fills the padding box instead.
+/// The box is the painted border box, which is what a DOM
+/// `getBoundingClientRect` reports: self and ancestor `transform` matrices are
+/// applied to the layout border box (`on_painted` runs before GPUI pushes this
+/// element's own `with_style_transform`). `report` (`onLayout`) and
+/// `selection_start` keep the layout box.
 ///
-/// `report` sees the painted box right after it is recorded. `on_painted`
+/// `report` sees the box right after it is recorded. `on_painted`
 /// takes one listener, so the paint-driven events share this one.
 pub fn track_host_bounds<E>(
     el: E,
     id: u64,
     selection_start: Option<bool>,
     report: Option<PaintReporter>,
+    self_transform: Option<crate::style::TransformValue>,
 ) -> E
 where
     E: gpui::InteractiveElement,
 {
-    el.on_painted(move |bounds, _, cx| {
-        record_bounds(id, bounds);
+    el.on_painted(move |bounds, window, cx| {
+        let matrix = match &self_transform {
+            Some(transform) => window
+                .element_transform()
+                .compose(transform.to_logical_matrix(bounds)),
+            None => window.element_transform(),
+        };
+        let screen_bounds = matrix.apply_bounds(bounds);
+        record_bounds(id, screen_bounds);
         if let Some(selectable) = selection_start {
             crate::text::record_start_region(bounds, selectable);
         }

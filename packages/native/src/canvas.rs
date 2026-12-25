@@ -634,7 +634,7 @@ pub(crate) fn build_canvas(
         {
             fallback = fallback.relative();
         }
-        fallback = crate::automation::track_host_bounds(fallback, id, None, None);
+        fallback = crate::automation::track_host_bounds(fallback, id, None, None, None);
         let fallback =
             crate::renderer::wire_host_events(fallback, element, event_callback, arm_pointer_capture);
         return fallback.into_any_element();
