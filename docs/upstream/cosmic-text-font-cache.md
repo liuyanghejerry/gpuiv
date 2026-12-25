@@ -61,9 +61,11 @@ next lookup. Carries a hermetic unit test
 - Patch on `liuyanghejerry/zed:gpuix-gpuiv`:
   `9ade75f8f1d81c0d8b27e76bd7be650750299d59` (cherry-pick of `9ef665cdf`),
   stacked on `0392ca93` (retained text layouts) and `94d048eb` (Taffy context
-  release) on top of `remorses/zed` `ebcbb24`. GPUIV submodule bumped
-  `0392ca93` → `9ade75f8f` (local build checkout stays on its local `gpuix`
-  branch, fast-forwarded; `.gitmodules` still `liuyanghejerry/zed:gpuix-gpuiv`).
+  release) on top of `remorses/zed` `ebcbb24`. This patch is `9ade75f8f` on
+  `gpuix-gpuiv`; GPUIV's pin in PR #216 is `86b94adbf`, which adds the Linux
+  visual-test loop-drain hook on top ([visual-test-linux-loop-drain.md](./visual-test-linux-loop-drain.md)).
+  Local build checkout stays on its local `gpuix` branch; `.gitmodules` still
+  `liuyanghejerry/zed:gpuix-gpuiv`.
 - Upstream PR: [remorses/zed#19](https://github.com/remorses/zed/pull/19)
   targeting `gpuix` from `liuyanghejerry/zed:fix/cosmic-add-fonts-cache`.
 

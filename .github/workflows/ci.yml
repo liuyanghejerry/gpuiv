@@ -563,13 +563,13 @@ jobs:
         run: bun install
 
       - name: Verify Linux test renderer
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" bun -e "const { statSync } = require('node:fs'); const { TestGpuixRenderer } = require('./packages/native'); const renderer = new TestGpuixRenderer(320, 200); renderer.applyBatch(JSON.stringify([['createElement',1,'text'],['setText',1,'Linux test renderer'],['setRoot',1]])); renderer.flush(); renderer.captureScreenshot('linux-test-renderer.png'); if (renderer.getAllText()[0] !== 'Linux test renderer' || statSync('linux-test-renderer.png').size === 0) throw new Error('TestGpuixRenderer did not render')"
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -noreset" bun -e "const { statSync } = require('node:fs'); const { TestGpuixRenderer } = require('./packages/native'); const renderer = new TestGpuixRenderer(320, 200); renderer.applyBatch(JSON.stringify([['createElement',1,'text'],['setText',1,'Linux test renderer'],['setRoot',1]])); renderer.flush(); renderer.captureScreenshot('linux-test-renderer.png'); if (renderer.getAllText()[0] !== 'Linux test renderer' || statSync('linux-test-renderer.png').size === 0) throw new Error('TestGpuixRenderer did not render')"
 
       - name: Load native binding with Node
         run: node -e "require('./packages/native'); console.log('Linux native binding OK (node)')"
 
       - name: Run Vue package tests
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" bun run test --maxWorkers=2
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -noreset" bun run test --maxWorkers=2
         working-directory: packages/vue
 
       - name: Build Vue package
@@ -585,11 +585,11 @@ jobs:
         working-directory: packages/animal-island
 
       - name: Run animal-island tests
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" bun run test --maxWorkers=2
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -noreset" bun run test --maxWorkers=2
         working-directory: packages/animal-island
 
       - name: Run example tests (non-production, non-perf)
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" bun run test --exclude '*.production.test.ts' --exclude '*.production.test.tsx' --exclude '*.perf.test.tsx' --exclude '*.perf.test.ts' --exclude memory-leak.test.ts
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -noreset" bun run test --exclude '*.production.test.ts' --exclude '*.production.test.tsx' --exclude '*.perf.test.tsx' --exclude '*.perf.test.ts' --exclude memory-leak.test.ts
         working-directory: examples
 
   # Desktop products for the chat example, built through @gpuiv/packager.

@@ -19,7 +19,7 @@ reach around GPUI's invariants in its native translation.
 
 To run a strict gate now, `.gitmodules` temporarily tracks
 `liuyanghejerry/zed:gpuix-gpuiv`, containing this patch as one commit on top of the `remorses/zed` `gpuix` head. The
-current commit is `94d048eb`, on top of `ebcbb24` (2026-11-25). Since 2026-11-26 the branch also carries the retained text layout patch (`ebbe35fe1` + `0392ca93`, [retained-text-layout.md](./retained-text-layout.md)) on top of it, and since 2026-12-25 the `CosmicTextSystem` `add_fonts` family-cache patch ([cosmic-text-font-cache.md](./cosmic-text-font-cache.md)); rebase the stack together. Earlier pins stay
+current commit is `94d048eb`, on top of `ebcbb24` (2026-11-25). Since 2026-11-26 the branch also carries the retained text layout patch (`ebbe35fe1` + `0392ca93`, [retained-text-layout.md](./retained-text-layout.md)) on top of it, and since 2026-12-25 the `CosmicTextSystem` `add_fonts` family-cache patch ([cosmic-text-font-cache.md](./cosmic-text-font-cache.md)) plus the visual-test Linux foreground-drain hook ([visual-test-linux-loop-drain.md](./visual-test-linux-loop-drain.md)); rebase the stack together. Earlier pins stay
 reachable on archive branches, such as `gpuix-gpuiv-f77e5cf`.
 The build checkout still uses its local `gpuix` branch. The patch is committed
 and reachable on the remote; development takes place in a separate worktree.
