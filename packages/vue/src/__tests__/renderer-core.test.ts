@@ -26,7 +26,7 @@ describe("TestGpuixRenderer availability", () => {
       expect(renderer).toBeTruthy()
     } else {
       expect(() => new native.TestGpuixRenderer!()).toThrow(
-        /macOS and Windows only.*wgpu cannot read a rendered image back yet.*GpuixRenderer still works/s,
+        /without the test-support feature.*GpuixRenderer still works/s,
       )
     }
   })

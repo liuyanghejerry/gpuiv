@@ -27,7 +27,7 @@ GPUIV 将 Vue 的开发模型与直接的桌面渲染路径结合起来，尤其
 | **只传递发生变化的内容** | Vue 对组件更新做差异计算，每次刷新将产生的宿主变更合并为一个原子批次发送给 Rust。只有变化的元素会跨越 JavaScript/Rust 边界，布局和绘制仍由 GPUI 负责。 |
 | **面向富内容应用的内置能力** | 直接使用 Markdown 展示与所见即所得编辑、语法高亮、虚拟化列表和 Diff、ANSI 日志、跨元素文本选择、原生输入框及 IME 支持，无需从零组装这些基础能力。 |
 | **接入完整桌面工作流** | 在同一套应用模型中使用多窗口、文件对话框、文本与图片剪贴板、菜单、托盘图标、全局快捷键、系统通知、文件打开和 Deep Link。 |
-| **测试用户真正看到的界面** | 通过类似 Playwright 的自动化 API 驱动原生输入、检查实际绘制文本、截取 GPU 渲染画面，并用确定性时钟捕获指定动画帧。GPU 测试渲染目前支持 macOS 和 Windows。 |
+| **测试用户真正看到的界面** | 通过类似 Playwright 的自动化 API 驱动原生输入、检查实际绘制文本、截取 GPU 渲染画面，并用确定性时钟捕获指定动画帧。GPU 测试渲染支持 macOS、Windows 和 Linux。 |
 | **一套组件代码覆盖三个桌面平台** | 在 macOS、Windows 和 Linux 间共享 Vue 组件，分别使用 Metal、DirectX 和 Vulkan 渲染后端。具体支持与限制见[平台状态](#项目状态与平台支持)。 |
 
 ## Demo 与截图
@@ -182,9 +182,9 @@ GPUIV 是一个实验性、独立维护的 Vue 3 分支，适合探索基于 GPU
 |---|---|---|---|
 | macOS | Metal | Apple Silicon 和 Intel | 已支持 |
 | Windows | DirectX | ARM64 和 x64 | 已支持 |
-| Linux | Vulkan | ARM64 和 x64（GNU） | 真实窗口自动化已支持；离屏 GPU 测试/截图暂未支持 |
+| Linux | Vulkan | ARM64 和 x64（GNU） | 已支持 |
 
-菜单和窗口毛玻璃效果仅支持 macOS；全局快捷键和托盘图标/菜单目前支持 macOS 与 Windows。Linux 原生扩展同时启用 Wayland 和 X11：`WAYLAND_DISPLAY` 非空时 GPUI 选择 Wayland，否则在 `DISPLAY` 非空时选择 X11；如需在 XWayland 下强制使用 X11，请通过 `env -u WAYLAND_DISPLAY` 启动。应用窗口和基于真实窗口的自动化测试在两种后端上均可运行，但 Linux 仍没有离屏 GPU 测试渲染器及其 PNG 截图能力。Wayland 还支持用于面板、Dock 和壁纸的 layer-shell 表面。
+菜单和窗口毛玻璃效果仅支持 macOS；全局快捷键和托盘图标/菜单目前支持 macOS 与 Windows。Linux 原生扩展同时启用 Wayland 和 X11：`WAYLAND_DISPLAY` 非空时 GPUI 选择 Wayland，否则在 `DISPLAY` 非空时选择 X11；如需在 XWayland 下强制使用 X11，请通过 `env -u WAYLAND_DISPLAY` 启动。应用窗口、基于真实窗口的自动化测试以及离屏 GPU 测试渲染器和 PNG 截图在两种后端上均可运行（GPU 测试需要 Vulkan 驱动，无头机器上可使用 Mesa lavapipe）。Wayland 还支持用于面板、Dock 和壁纸的 layer-shell 表面。
 
 目前不支持嵌套滚动。应用打包工具位于仓库 workspace 中，可生成 macOS `.app`、Windows 便携可执行文件，以及 Linux x64/ARM64 `.tar.gz` 压缩包；签名、公证、Linux AppImage 输出和 Linux 自更新仍待完成。更多边界请查阅[打包文档](docs/reference.md#packaging)和[完整功能清单](docs/status.md)。
 

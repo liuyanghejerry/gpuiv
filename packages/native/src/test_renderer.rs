@@ -1,12 +1,13 @@
 /// TestGpuixRenderer — GPU-backed GPUI test renderer exposed to Node.js via napi.
 ///
-/// Uses gpui::VisualTestAppContext (real Metal rendering on macOS) with
-/// TestDispatcher for deterministic scheduling. Runs the SAME GpuixView,
-/// build_element(), apply_styles(), and event handlers as production.
+/// Uses gpui::VisualTestAppContext (Metal on macOS, DirectX on Windows, Vulkan
+/// via wgpu on Linux) with TestDispatcher for deterministic scheduling. Runs
+/// the SAME GpuixView, build_element(), apply_styles(), and event handlers as
+/// production.
 ///
-/// Windows are positioned offscreen at (-10000, -10000) — invisible but
-/// fully rendered by Metal. This enables capture_screenshot() for visual
-/// test validation.
+/// Windows are positioned offscreen at (-10000, -10000) — invisible but fully
+/// rendered by the GPU. This enables capture_screenshot() for visual test
+/// validation.
 ///
 /// VisualTestAppContext is !Send, so it is stored in thread-local state.
 /// All napi calls happen on the JS main thread.
@@ -87,11 +88,18 @@ struct VisualTestState {
     view: gpui::Entity<GpuixView>,
     window: gpui::AnyWindowHandle,
     cx: gpui::VisualTestAppContext,
+    #[cfg(target_os = "linux")]
+    platform: std::rc::Rc<dyn gpui::Platform>,
     leak_baseline: Option<gpui::LeakDetectorSnapshot>,
 }
 
 thread_local! {
     static TEST_STATE: RefCell<Option<VisualTestState>> = const { RefCell::new(None) };
+    // LinuxPlatform is process-lifetime by design (its calloop channel sources
+    // and background executor threads belong to platform.run()). Reuse one per
+    // thread here, matching TEST_STATE's single-context-per-thread model.
+    #[cfg(target_os = "linux")]
+    static TEST_LINUX_PLATFORM: RefCell<Option<std::rc::Rc<dyn gpui::Platform>>> = const { RefCell::new(None) };
 }
 
 /// Release every `Entity` handle the view is holding, while the `App` is alive.
@@ -128,6 +136,16 @@ impl Drop for VisualTestState {
             .update_window(self.window, |_, window, _| window.refresh())
             .ok();
         self.cx.run_until_parked();
+        #[cfg(target_os = "linux")]
+        {
+            // X11Window::drop defers its close/drop_window cleanup onto Linux's
+            // native foreground loop (LinuxDispatcher), which visual tests never
+            // run via platform.run(). Close windows and drain that loop or each
+            // context leaves its wgpu renderer, Vulkan buffers and X11 window alive.
+            self.cx.update(|app| app.shutdown());
+            self.platform.drain_foreground_for_visual_test();
+            self.cx.run_until_parked();
+        }
     }
 }
 
@@ -233,9 +251,10 @@ fn window_dimension(value: Option<f64>, default: f64, label: &str) -> Result<f32
     Ok(pixels)
 }
 
-/// GPU-backed GPUI test renderer. Uses VisualTestAppContext (real Metal
-/// rendering on macOS) with TestDispatcher for deterministic scheduling.
-/// Same GpuixView and rendering pipeline as production.
+/// GPU-backed GPUI test renderer. Uses VisualTestAppContext (Metal on macOS,
+/// DirectX on Windows, Vulkan/wgpu on Linux) with TestDispatcher for
+/// deterministic scheduling. Same GpuixView and rendering pipeline as
+/// production.
 ///
 /// Usage from JS:
 ///   const r = new TestGpuixRenderer()
@@ -325,10 +344,17 @@ impl TestGpuixRenderer {
         let painted_frame_clone = painted_frame.clone();
 
         // Create VisualTestAppContext with the host's real GPU renderer (Metal
-        // on macOS, DirectX on Windows) + TestDispatcher for deterministic
-        // scheduling.
+        // on macOS, DirectX on Windows, Vulkan/wgpu on Linux) + TestDispatcher
+        // for deterministic scheduling.
+        #[cfg(target_os = "linux")]
+        let platform = TEST_LINUX_PLATFORM.with(|cell| {
+            let mut slot = cell.borrow_mut();
+            slot.get_or_insert_with(|| gpui_platform::current_platform(false))
+                .clone()
+        });
+        #[cfg(not(target_os = "linux"))]
         let platform = gpui_platform::current_platform(false);
-        let mut cx = gpui::VisualTestAppContext::new(platform);
+        let mut cx = gpui::VisualTestAppContext::new(platform.clone());
         cx.update(|cx| {
             crate::custom_elements::input::init(cx);
             install_test_image_http_client(cx);
@@ -376,6 +402,8 @@ impl TestGpuixRenderer {
         TEST_STATE.with(|cell| {
             *cell.borrow_mut() = Some(VisualTestState {
                 cx,
+                #[cfg(target_os = "linux")]
+                platform,
                 window,
                 view,
                 leak_baseline: None,

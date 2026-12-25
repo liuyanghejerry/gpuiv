@@ -447,9 +447,10 @@ export declare class GpuixRenderer {
 }
 
 /**
- * GPU-backed GPUI test renderer. Uses VisualTestAppContext (real Metal
- * rendering on macOS) with TestDispatcher for deterministic scheduling.
- * Same GpuixView and rendering pipeline as production.
+ * GPU-backed GPUI test renderer. Uses VisualTestAppContext (Metal on macOS,
+ * DirectX on Windows, Vulkan/wgpu on Linux) with TestDispatcher for
+ * deterministic scheduling. Same GpuixView and rendering pipeline as
+ * production.
  *
  * Usage from JS:
  *   const r = new TestGpuixRenderer()

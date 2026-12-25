@@ -34,14 +34,13 @@ jobs:
             target: x86_64-apple-darwin
             build: bun run build --target x86_64-apple-darwin
           # ── Linux (Vulkan/wgpu) ────────────────────────────────────
-          # build:release disables test-support until wgpu image readback
-          # lands, so a published Linux binary cannot capture screenshots.
+          # default features include test-support (wgpu render_to_image)
           - host: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            build: bun run build:release --target x86_64-unknown-linux-gnu
+            build: bun run build --target x86_64-unknown-linux-gnu
           - host: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
-            build: bun run build:release --target aarch64-unknown-linux-gnu
+            build: bun run build --target aarch64-unknown-linux-gnu
           # ── Windows (Direct3D) ─────────────────────────────────────
           # Test support includes TestGpuixRenderer and render_to_image.
           - host: windows-latest
@@ -499,6 +498,100 @@ jobs:
         run: bun run test --exclude beautiful-ui.perf.test.tsx --exclude bench-oss.perf.test.tsx --exclude memory-leak.test.ts
         working-directory: examples
 
+  # Linux GPU tests render through wgpu readback on Mesa lavapipe (software
+  # Vulkan) inside Xvfb, so no hardware GPU or window manager is required.
+  # Real-window .production suites and wall-clock perf budgets stay on the
+  # hardware-GPU jobs above.
+  test-linux:
+    name: test-linux
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      LP_NUM_THREADS: "4"
+      WAYLAND_DISPLAY: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Download Linux x64 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bindings-x86_64-unknown-linux-gnu
+          path: packages/native/
+
+      - name: Install Linux dependencies
+        working-directory: .
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 || {
+            echo '::warning::apt update failed; retrying without the Google Chrome repo'
+            sudo grep -rl 'dl.google.com' /etc/apt/sources.list.d/ 2>/dev/null | sudo xargs -r rm -f
+            sudo apt-get update
+          }
+          sudo apt-get install -y \
+            gcc g++ clang \
+            libfontconfig-dev \
+            libwayland-dev \
+            libxkbcommon-x11-dev \
+            libx11-xcb-dev \
+            libssl-dev \
+            libzstd-dev \
+            libvulkan1 \
+            mesa-vulkan-drivers \
+            xvfb \
+            xauth
+
+      - name: Pin Vulkan to lavapipe
+        run: |
+          LVP_ICD=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          if [ -f "$LVP_ICD" ]; then
+            echo "VK_ICD_FILENAMES=$LVP_ICD" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install dependencies
+        working-directory: .
+        run: bun install
+
+      - name: Verify Linux test renderer
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -noreset" bun -e "const { statSync } = require('node:fs'); const { TestGpuixRenderer } = require('./packages/native'); const renderer = new TestGpuixRenderer(320, 200); renderer.applyBatch(JSON.stringify([['createElement',1,'text'],['setText',1,'Linux test renderer'],['setRoot',1]])); renderer.flush(); renderer.captureScreenshot('linux-test-renderer.png'); if (renderer.getAllText()[0] !== 'Linux test renderer' || statSync('linux-test-renderer.png').size === 0) throw new Error('TestGpuixRenderer did not render')"
+
+      - name: Load native binding with Node
+        run: node -e "require('./packages/native'); console.log('Linux native binding OK (node)')"
+
+      - name: Run Vue package tests
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -noreset" bun run test --maxWorkers=2
+        working-directory: packages/vue
+
+      - name: Build Vue package
+        run: bun run build
+        working-directory: packages/vue
+
+      - name: Build beautiful-ui package
+        run: bun run build
+        working-directory: packages/beautiful-ui
+
+      - name: Build animal-island package
+        run: bun run build
+        working-directory: packages/animal-island
+
+      - name: Run animal-island tests
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -noreset" bun run test --maxWorkers=2
+        working-directory: packages/animal-island
+
+      - name: Run example tests (non-production, non-perf)
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -noreset" bun run test --exclude '*.production.test.ts' --exclude '*.production.test.tsx' --exclude '*.perf.test.tsx' --exclude '*.perf.test.ts' --exclude memory-leak.test.ts
+        working-directory: examples
+
   # Desktop products for the chat example, built through @gpuiv/packager.
   # Manual runs only (workflow_dispatch): the bindings come from the build
   # matrix above, so no Rust is recompiled here. Each job's packager run
@@ -653,9 +746,8 @@ jobs:
         run: bun run build
         working-directory: packages/vue
 
-      # Both linux arches cross-compile from the x64 runner. No smoke test:
-      # the linux bindings build without test-support (GPUI's wgpu image
-      # readback), so the packaged app has no automation renderer yet.
+      # Both linux arches cross-compile from the x64 runner; skip the
+      # packaged-app smoke run on the cross-compile host.
       - name: Package chat for linux
         run: bun run package --target linux-x64 --target linux-arm64 --no-smoke
         working-directory: examples
@@ -765,6 +857,7 @@ jobs:
       - build
       - test
       - test-windows
+      - test-linux
       - beautiful-ui-performance
       - memory-leak
     strategy:

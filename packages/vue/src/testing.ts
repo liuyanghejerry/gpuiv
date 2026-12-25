@@ -181,8 +181,9 @@ interface NativeTestRendererConstructor {
   new (width?: number, height?: number): NativeTestRendererApi
 }
 
-// Real on macOS (Metal) and Windows (DirectX) test-support builds; a throwing
-// stub everywhere else, so the class existing is not availability.
+// Real on macOS (Metal), Windows (DirectX) and Linux (Vulkan/wgpu) test-support
+// builds; a throwing stub without test-support, so the class existing is not
+// availability.
 let NativeTestRenderer: NativeTestRendererConstructor | null = null
 try {
   // eslint-disable-next-line @typescript-eslint/no-require-imports

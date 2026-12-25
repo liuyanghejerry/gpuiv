@@ -1,5 +1,6 @@
 /** Pointer-triggered native paint evidence for the actual Animal Island
- * surfaces. Headless GPU readback is available on macOS and Windows only. */
+ * surfaces. Headless GPU readback runs on test-support builds (macOS, Windows,
+ * and Linux with Vulkan). */
 import { readFileSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
