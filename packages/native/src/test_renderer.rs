@@ -285,6 +285,7 @@ pub struct TestGpuixRenderer {
     /// copy where the bridge cannot read it (`pub(crate)`), so tests assert
     /// here.
     last_opened_url: RefCell<Option<String>>,
+    dock_badge: RefCell<Option<String>>,
     /// Canned answers for `promptForPaths`: each call pops one; an empty
     /// queue answers "cancelled". The real platform queue behind GPUI's test
     /// platform is `pub(crate)`, so the bridge keeps its own.
@@ -421,6 +422,7 @@ impl TestGpuixRenderer {
             zoom_calls: RefCell::new(0),
             last_window_resize: RefCell::new(None),
             last_opened_url: RefCell::new(None),
+            dock_badge: RefCell::new(None),
             path_prompt_answers: RefCell::new(Default::default()),
             last_path_prompt_options: RefCell::new(None),
             last_menus: RefCell::new(None),
@@ -1369,6 +1371,20 @@ impl TestGpuixRenderer {
     #[napi]
     pub fn get_last_opened_url(&self) -> Option<String> {
         self.last_opened_url.borrow().clone()
+    }
+
+    /// Record a Dock badge label (`None` clears), mirroring the macOS-only
+    /// production setter without touching a test platform's Dock tile.
+    #[napi]
+    pub fn set_dock_badge(&self, label: Option<String>) -> Result<()> {
+        *self.dock_badge.borrow_mut() = label;
+        Ok(())
+    }
+
+    /// The last label recorded by `setDockBadge`, or `null` when cleared.
+    #[napi]
+    pub fn get_dock_badge(&self) -> Option<String> {
+        self.dock_badge.borrow().clone()
     }
 
     /// Put a straight-alpha RGBA image on the platform's in-memory test

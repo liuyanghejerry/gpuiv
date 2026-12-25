@@ -253,6 +253,17 @@ renderer with the same `intervalMs` share one native query and timer, while
 receiving independent refs. The timer stops when its last subscriber unmounts.
 Set `intervalMs: false` for startup/mount readings without ongoing polling.
 
+`renderer.setDockBadge(label)` sets the label macOS draws on the application's
+Dock icon, and `renderer.setDockBadge(null)` clears it. It is a no-op on Windows
+and Linux (matching GPUI's `App::set_dock_badge`), and has nowhere to draw in a
+menu-bar-only app using an accessory activation policy without a Dock icon:
+
+```tsx
+const renderer = useGpuixRequired()
+renderer.setDockBadge?.('3')
+renderer.setDockBadge?.(null)
+```
+
 ## Multiple windows
 
 `createWindow()` mounts a component in a **new native window** (macOS).

@@ -2849,6 +2849,29 @@ impl GpuixRenderer {
         }
     }
 
+    /// Set the label on the application's Dock icon badge, or clear it with
+    /// `null`. macOS only; a no-op elsewhere, matching GPUI's
+    /// `App::set_dock_badge`. An accessory app (no Dock icon) has nowhere to
+    /// draw the badge.
+    #[napi]
+    pub fn set_dock_badge(&self, label: Option<String>) -> Result<()> {
+        #[cfg(target_os = "macos")]
+        return GPUI_APP.with(|app| {
+            let app = app.borrow();
+            let app = app
+                .as_ref()
+                .ok_or_else(|| Error::from_reason("GPUI application is not initialized"))?;
+            app.update(|cx| cx.set_dock_badge(label.as_deref()));
+            Ok(())
+        });
+
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = label;
+            Ok(())
+        }
+    }
+
     /// Install the process tray (status item / notify icon). One tray per
     /// process: a second call replaces the first. `on_click` fires on a tray
     /// click; `callback` reports whether installation succeeded.
