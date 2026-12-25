@@ -208,6 +208,13 @@ export declare class GpuixRenderer {
   /** Minimize the window to the platform's taskbar / Dock. */
   minimizeWindow(): void
   /**
+   * Set the label on the application's Dock icon badge, or clear it with
+   * `null`. macOS only; a no-op elsewhere, matching GPUI's
+   * `App::set_dock_badge`. An accessory app (no Dock icon) has nowhere to
+   * draw the badge.
+   */
+  setDockBadge(label?: string | undefined | null): void
+  /**
    * Toggle platform zoom (macOS) or maximize/restore (Windows/Linux).
    * This does not enter fullscreen.
    */
@@ -720,6 +727,13 @@ export declare class TestGpuixRenderer {
   minimizeWindow(): void
   /** How many times `minimizeWindow` was called. */
   getMinimizeCalls(): number
+  /**
+   * Record a Dock badge label (`None` clears), mirroring the macOS-only
+   * production setter without touching a test platform's Dock tile.
+   */
+  setDockBadge(label?: string | undefined | null): void
+  /** The last label recorded by `setDockBadge`, or `null` when cleared. */
+  getDockBadge(): string | null
   /** Record zoom requests without resizing the offscreen test window. */
   zoomWindow(): void
   getZoomCalls(): number

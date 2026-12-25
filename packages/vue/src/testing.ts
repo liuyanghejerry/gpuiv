@@ -928,6 +928,14 @@ export class TestRenderer implements NativeRenderer {
     return (this.native as { getLastWindowResize?(): { width: number; height: number } | null }).getLastWindowResize?.() ?? null
   }
 
+  setDockBadge(label: string | null): void {
+    this.native.setDockBadge?.(label)
+  }
+
+  getDockBadge(): string | null {
+    return (this.native as { getDockBadge?(): string | null }).getDockBadge?.() ?? null
+  }
+
   getWindowSize(): { width: number; height: number } {
     return this.native.getWindowSize?.() ?? { width: 0, height: 0 }
   }

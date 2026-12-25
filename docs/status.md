@@ -60,6 +60,7 @@
 - [x] Wayland layer-shell surfaces (`layerShell` window option: panels, docks, wallpapers; Linux/Wayland only)
 - [x] Background launch (`focus`, `show`, `activateWindow`)
 - [x] Runtime window controls (`toggleFullscreen`, `isFullscreen`, `minimizeWindow`, `closeWindow`, `resizeWindow`)
+- [x] Dock icon badge (`setDockBadge`; macOS `NSDockTile`, no-op elsewhere)
 - [x] Window position (`getWindowBounds()`; `x`/`y` window options restore a saved position)
 - [x] Window close interception (`onWindowShouldClose` vetoes and observes; `closeWindow()` confirms)
 - [x] Dock relaunch observer (`onReopen`, macOS)

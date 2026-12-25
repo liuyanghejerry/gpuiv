@@ -864,6 +864,11 @@ export interface NativeRenderer {
   /** Hand a URL to the user's default browser / handler. */
   openUrl?(url: string): void
 
+  /** Set the label on the macOS Dock icon badge, or clear it with `null`.
+   *  A no-op on other platforms. Apps without a Dock icon (accessory
+   *  activation policy) have nowhere to draw it. */
+  setDockBadge?(label: string | null): void
+
   /** Replace the application menu bar at runtime (macOS only). `onAction`
    *  receives `(null, id)` when a JS item fires. A menu named "Window"
    *  receives the window list, exactly like the default bar. */
