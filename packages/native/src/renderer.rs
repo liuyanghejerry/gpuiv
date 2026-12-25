@@ -8871,6 +8871,7 @@ pub(crate) fn emit_key_event(
     emit_event_full(callback, element_id, event_type, |payload| {
         payload.key = Some(keystroke.key.clone());
         payload.key_char = keystroke.key_char.clone();
+        payload.code = keystroke.code.clone();
         payload.is_held = is_held;
         payload.modifiers = Some(keystroke.modifiers.into());
         payload.keystroke_id = Some(keystroke_id as f64);
