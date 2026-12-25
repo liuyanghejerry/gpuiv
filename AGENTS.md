@@ -327,9 +327,10 @@ xcodebuild -downloadComponent MetalToolchain   # macOS, Xcode 26+: gpui_apple co
   Windows and Linux run `gpui_platform::application().run()` on a dedicated UI thread
 - Keep `core-text = 21.0.0` / `core-graphics = 0.24.0` on macOS — they avoid the
   core-graphics 0.24 vs 0.25 conflict between `core-text` and Zed's `font-kit` fork
-- The default cargo feature is `test-support`; published macOS and Windows
-  binaries include `TestGpuixRenderer` for GPU-backed app tests. Linux release
-  builds disable it because GPUI's wgpu renderer cannot read images back yet
+- The default cargo feature is `test-support`; published macOS, Windows, and
+  Linux binaries include `TestGpuixRenderer` for GPU-backed app tests (Metal,
+  DirectX, and Vulkan/wgpu image readback respectively). Builds with
+  `--no-default-features` export a throwing `TestGpuixRenderer` stub instead
 - `rust-toolchain.toml` pins the same channel as `zed/rust-toolchain.toml`; when
   the submodule moves, update ours to match or GPUI may not compile
 

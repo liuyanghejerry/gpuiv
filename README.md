@@ -29,7 +29,7 @@ GPUIV combines the Vue development model with a direct desktop rendering path. I
 | **Send only what changed** | Vue diffs component updates, then sends the resulting host mutations to Rust in one atomic batch per flush. Only changed elements cross the JavaScript/Rust boundary; GPUI retains ownership of layout and painting. |
 | **Build content-rich tools without starting from scratch** | Use Markdown display and WYSIWYG editing, syntax highlighting, virtualized lists and diffs, ANSI logs, cross-element text selection, native inputs, and IME support. |
 | **Integrate with the desktop** | Create multiple windows and use file dialogs, clipboard text and images, menus, tray icons, global shortcuts, notifications, file opening, and deep links from the same application model. |
-| **Test the interface users actually see** | Drive native input with Playwright-like automation, inspect painted text, take GPU-backed screenshots, and capture exact animation frames with a deterministic clock. GPU test rendering is available on macOS and Windows. |
+| **Test the interface users actually see** | Drive native input with Playwright-like automation, inspect painted text, take GPU-backed screenshots, and capture exact animation frames with a deterministic clock. GPU test rendering is available on macOS, Windows, and Linux. |
 | **Target three desktop platforms** | Share your Vue component code across macOS, Windows, and Linux, with Metal, DirectX, and Vulkan rendering backends respectively. See [platform support and current limits](#status). |
 
 ## Examples
@@ -184,9 +184,9 @@ GPUIV is an experimental, self-maintained Vue 3 fork. It is suitable for explori
 |---|---|---|---|
 | macOS | Metal | Apple Silicon and Intel | Available |
 | Windows | DirectX | ARM64 and x64 | Available |
-| Linux | Vulkan | ARM64 and x64 (GNU) | Live-window automation available; offscreen GPU tests/screenshots unavailable |
+| Linux | Vulkan | ARM64 and x64 (GNU) | Available |
 
-Menus and vibrancy are macOS-specific; global shortcuts and tray icons/menus currently support macOS and Windows. On Linux the native addon enables both Wayland and X11: GPUI selects Wayland when `WAYLAND_DISPLAY` is non-empty, otherwise X11 when `DISPLAY` is; to force X11 under XWayland start with `env -u WAYLAND_DISPLAY`. Application windows and live-window automation work on both backends, but the offscreen GPU test renderer and its PNG capture remain unavailable on Linux. Wayland also supports layer-shell surfaces for panels, docks, and wallpapers.
+Menus and vibrancy are macOS-specific; global shortcuts and tray icons/menus currently support macOS and Windows. On Linux the native addon enables both Wayland and X11: GPUI selects Wayland when `WAYLAND_DISPLAY` is non-empty, otherwise X11 when `DISPLAY` is; to force X11 under XWayland start with `env -u WAYLAND_DISPLAY`. Application windows, live-window automation, and the offscreen GPU test renderer with PNG capture work on both backends (GPU tests need a Vulkan driver, such as Mesa lavapipe on headless machines). Wayland also supports layer-shell surfaces for panels, docks, and wallpapers.
 
 Nested scrolling is currently unsupported. App packaging is a workspace tool for macOS `.app` bundles, Windows portable executables, and Linux x64/ARM64 `.tar.gz` archives; signing, notarization, Linux AppImage output, and Linux self-update are still pending. See [packaging](docs/reference.md#packaging) and the [full feature checklist](docs/status.md) for current boundaries.
 

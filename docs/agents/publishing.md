@@ -2,7 +2,7 @@
 
 **Never publish from a local machine.** CI is the only release path. Every published package's `prepublishOnly` script exits if `CI` is unset.
 
-`.github/workflows/ci.yml` builds `@gpuiv/native` for every napi target (macOS arm64/x64, Linux x64/arm64, Windows x64/arm64), uploads the `.node` artifacts, then the publish jobs download them, run `napi create-npm-dirs` + `napi artifacts`, and publish every package. macOS and Windows build with `build` (test-support included: Metal / DirectX `TestGpuixRenderer`), and CI runs the full vue + example suites on both. Linux builds with `build:release` (`--no-default-features`, no test-support — waiting on GPUI's wgpu image readback).
+`.github/workflows/ci.yml` builds `@gpuiv/native` for every napi target (macOS arm64/x64, Linux x64/arm64, Windows x64/arm64), uploads the `.node` artifacts, then the publish jobs download them, run `napi create-npm-dirs` + `napi artifacts`, and publish every package. macOS, Windows, and Linux all build with `build` (test-support included: Metal / DirectX / Vulkan wgpu `TestGpuixRenderer`). CI runs the full vue + example suites on macOS and Windows, and `test-linux` runs the Linux GPU renderer smoke check plus the vue, animal-island, and non-production/non-perf example suites under Xvfb with Mesa lavapipe.
 
 Publish order is required. `@gpuiv/vue` depends on `@gpuiv/native` (`workspace:^`, rewritten to `^<published native version>` in CI). If Vue publishes first, an install in that window cannot resolve native.
 

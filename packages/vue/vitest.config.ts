@@ -24,8 +24,8 @@ export default defineConfig({
       },
       // Test helpers are infrastructure, not shipped library code.
       // src/testing.ts is the harness every GPU-backed suite runs on; measuring
-      // the harness with the suites it powers is circular, and its native-only
-      // half cannot run on Linux at all. src/types.ts is type-only (zero
+      // the harness with the suites it powers is circular.
+      // src/types.ts is type-only (zero
       // runtime exports) and the src/**/index.ts files are pure re-export
       // barrels — the v8 provider scores a module with no executable
       // statements as 0%, which says nothing about test quality.

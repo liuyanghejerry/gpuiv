@@ -3503,14 +3503,14 @@ chat example ships a reference update banner; the engine is inert under
 The locators above sit on a **GPU-backed test renderer** (`TestGpuixRenderer`).
 It runs the same `GpuixView`, `build_element()`, `apply_styles()`, and event
 handlers as production. Test windows are positioned offscreen and rendered by
-Metal on macOS or DirectX on Windows. The methods below are the lower-level API
-when a locator is not enough.
+Metal on macOS, DirectX on Windows, or Vulkan (wgpu) on Linux. The methods below
+are the lower-level API when a locator is not enough.
 
 | Platform | Test renderer | PNG capture |
 |---|---|---|
 | macOS | Metal | Yes |
 | Windows | DirectX | Yes |
-| Linux | Not yet | Waiting for GPUI's wgpu headless renderer |
+| Linux | Vulkan (wgpu) | Yes (requires a Vulkan driver, e.g. Mesa lavapipe on headless runners) |
 
 ```ts
 import { createTestApp } from '@gpuiv/vue/testing'

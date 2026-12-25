@@ -1,12 +1,13 @@
 /// TestGpuixRenderer — GPU-backed GPUI test renderer exposed to Node.js via napi.
 ///
-/// Uses gpui::VisualTestAppContext (real Metal rendering on macOS) with
-/// TestDispatcher for deterministic scheduling. Runs the SAME GpuixView,
-/// build_element(), apply_styles(), and event handlers as production.
+/// Uses gpui::VisualTestAppContext (Metal on macOS, DirectX on Windows, Vulkan
+/// via wgpu on Linux) with TestDispatcher for deterministic scheduling. Runs
+/// the SAME GpuixView, build_element(), apply_styles(), and event handlers as
+/// production.
 ///
-/// Windows are positioned offscreen at (-10000, -10000) — invisible but
-/// fully rendered by Metal. This enables capture_screenshot() for visual
-/// test validation.
+/// Windows are positioned offscreen at (-10000, -10000) — invisible but fully
+/// rendered by the GPU. This enables capture_screenshot() for visual test
+/// validation.
 ///
 /// VisualTestAppContext is !Send, so it is stored in thread-local state.
 /// All napi calls happen on the JS main thread.
@@ -233,9 +234,10 @@ fn window_dimension(value: Option<f64>, default: f64, label: &str) -> Result<f32
     Ok(pixels)
 }
 
-/// GPU-backed GPUI test renderer. Uses VisualTestAppContext (real Metal
-/// rendering on macOS) with TestDispatcher for deterministic scheduling.
-/// Same GpuixView and rendering pipeline as production.
+/// GPU-backed GPUI test renderer. Uses VisualTestAppContext (Metal on macOS,
+/// DirectX on Windows, Vulkan/wgpu on Linux) with TestDispatcher for
+/// deterministic scheduling. Same GpuixView and rendering pipeline as
+/// production.
 ///
 /// Usage from JS:
 ///   const r = new TestGpuixRenderer()
@@ -325,8 +327,8 @@ impl TestGpuixRenderer {
         let painted_frame_clone = painted_frame.clone();
 
         // Create VisualTestAppContext with the host's real GPU renderer (Metal
-        // on macOS, DirectX on Windows) + TestDispatcher for deterministic
-        // scheduling.
+        // on macOS, DirectX on Windows, Vulkan/wgpu on Linux) + TestDispatcher
+        // for deterministic scheduling.
         let platform = gpui_platform::current_platform(false);
         let mut cx = gpui::VisualTestAppContext::new(platform);
         cx.update(|cx| {
