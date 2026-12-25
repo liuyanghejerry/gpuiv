@@ -1092,6 +1092,14 @@ export interface EventPayload {
    */
   keyChar?: string
   /**
+   * Layout-independent physical key in DOM `KeyboardEvent.code` spelling
+   * (e.g. "KeyS", "Digit1", "ArrowLeft"), unlike `key` which follows the
+   * layout. Absent for synthesized keystrokes and when the platform cannot
+   * report one.
+   * Populated for: keyDown, keyUp, windowKeyDown, windowKeyUp.
+   */
+  code?: string
+  /**
    * Whether this is a key-repeat event (key held down).
    * Populated for: keyDown.
    */

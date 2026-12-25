@@ -1530,7 +1530,12 @@ ordinary key.
 
 Element `onKeyDown` handlers receive a `KeyEvent`: `defaultPrevented`,
 `preventDefault()` and `stopPropagation()` are shared by every handler of one
-keystroke, like one DOM event bubbling to the window.
+keystroke, like one DOM event bubbling to the window. `key` is the key name for
+the current layout (`"a"`, `"enter"`), while `code` is the layout-independent
+physical key in DOM `KeyboardEvent.code` spelling (`"KeyS"`, `"Digit1"`,
+`"ArrowLeft"`). `code` is present on hardware key events and `undefined` on
+synthesized keystrokes (such as automation `press()` or `simulateKeyDown()`) or
+when the platform reports no physical code.
 
 `focusNext()` / `focusPrevious()` map straight onto GPUI's
 `window.focus_next()` / `window.focus_prev()` — the navigation stays in Rust
@@ -2704,8 +2709,8 @@ tracking.
 | Mouse move | `onMouseMove` | `x`, `y`, `pressedButton`, `modifiers` |
 | Click outside | `onMouseDownOutside` | `x`, `y`, `button`, `modifiers` |
 | Context menu | `onContextMenu` | `x`, `y`, `button`, `modifiers` — fires on right-button release |
-| Key down | `onKeyDown` | `key`, `keyChar`, `isHeld`, `modifiers` |
-| Key up | `onKeyUp` | `key`, `keyChar`, `modifiers` |
+| Key down | `onKeyDown` | `key`, `keyChar`, `code`, `isHeld`, `modifiers` |
+| Key up | `onKeyUp` | `key`, `keyChar`, `code`, `modifiers` |
 | Focus | `onFocus` | — |
 | Blur | `onBlur` | — |
 | Scroll | `onScroll` | `deltaX`, `deltaY`, `precise`, `touchPhase`, `modifiers` |

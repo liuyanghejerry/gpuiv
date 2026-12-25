@@ -55,6 +55,13 @@ pub struct EventPayload {
     /// Populated for: keyDown, keyUp.
     pub key_char: Option<String>,
 
+    /// Layout-independent physical key in DOM `KeyboardEvent.code` spelling
+    /// (e.g. "KeyS", "Digit1", "ArrowLeft"), unlike `key` which follows the
+    /// layout. Absent for synthesized keystrokes and when the platform cannot
+    /// report one.
+    /// Populated for: keyDown, keyUp, windowKeyDown, windowKeyUp.
+    pub code: Option<String>,
+
     /// Whether this is a key-repeat event (key held down).
     /// Populated for: keyDown.
     pub is_held: Option<bool>,
@@ -167,6 +174,7 @@ impl Default for EventPayload {
             pressed_button: None,
             key: None,
             key_char: None,
+            code: None,
             is_held: None,
             keystroke_id: None,
             delta_x: None,
@@ -300,10 +308,44 @@ mod tests {
         assert_eq!(payload.element_id, 0.0);
         assert_eq!(payload.event_type, "");
         assert!(payload.x.is_none());
+        assert!(payload.code.is_none());
         assert!(payload.detail.is_none());
         assert!(payload.modifiers.is_none());
         let modifiers = EventModifiers::default();
         assert!(!(modifiers.shift || modifiers.ctrl || modifiers.alt || modifiers.cmd));
+    }
+
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+    #[test]
+    fn emit_key_event_copies_keystroke_code() {
+        let received = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let sink = received.clone();
+        let callback = Some(std::sync::Arc::new(move |payload: EventPayload| {
+            sink.lock().unwrap().push(payload);
+        }) as crate::renderer::EventCallback);
+
+        let physical = gpui::Keystroke {
+            key: "s".to_string(),
+            key_char: Some("ß".to_string()),
+            code: Some("KeyS".to_string()),
+            ..Default::default()
+        };
+        crate::renderer::emit_key_event(&callback, 7, "keyDown", &physical, Some(false));
+
+        let synthesized = gpui::Keystroke {
+            key: "enter".to_string(),
+            code: None,
+            ..Default::default()
+        };
+        crate::renderer::emit_key_event(&callback, 7, "windowKeyDown", &synthesized, None);
+
+        let payloads = received.lock().unwrap();
+        assert_eq!(payloads.len(), 2);
+        assert_eq!(payloads[0].key.as_deref(), Some("s"));
+        assert_eq!(payloads[0].key_char.as_deref(), Some("ß"));
+        assert_eq!(payloads[0].code.as_deref(), Some("KeyS"));
+        assert_eq!(payloads[1].key.as_deref(), Some("enter"));
+        assert_eq!(payloads[1].code, None);
     }
 
     #[test]
