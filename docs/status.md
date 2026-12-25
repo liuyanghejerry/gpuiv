@@ -34,6 +34,7 @@
 - [x] Inline-styled text (`<text runs={…}>`: per-segment colour, weight, italic, family, underline/strikethrough, background)
 - [x] Selectable ANSI output (`AnsiText`, virtualized streaming `AnsiLog`, `parseAnsi` / `createAnsiParser`)
 - [x] `outline` style (focus rings that take no layout space)
+- [x] `transform` style (`translateX`/`translateY`/`scaleX`/`scaleY`/`originX`/`originY` post-layout pan and zoom of `<div>`/`<text>` subtrees; no rotation)
 - [x] Structured `boxShadow` stacks, including native inset shadows and hover/active overrides
 - [x] Native motion color and shadow tracks, with premultiplied alpha, continuous retargeting and explicit color-track release
 - [x] Native image-filter motion tracks (`style.filter`), interpolating matching filter lists on the frame clock

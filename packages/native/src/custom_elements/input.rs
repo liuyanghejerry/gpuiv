@@ -609,7 +609,7 @@ impl CustomElement for TextEditorElement {
         // themselves, so nothing else would. Without it, a locator on an
         // editor fails with "Element has no painted bounds" and `click()` has
         // no target. `<div>` and `<text>` get this from `build_element`.
-        editor = crate::automation::track_host_bounds(editor, ctx.id, Some(false), None);
+        editor = crate::automation::track_host_bounds(editor, ctx.id, Some(false), None, None);
         if ctx.events.contains("click") {
             let callback = ctx.event_callback.clone();
             let id = ctx.id;

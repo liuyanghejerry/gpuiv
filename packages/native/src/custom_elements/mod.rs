@@ -130,7 +130,7 @@ pub fn custom_surface(
     }
     // The element's own `on_painted` reports its border box (see
     // `track_host_bounds`); no canvas child.
-    el = crate::automation::track_host_bounds(el, ctx.id, None, None);
+    el = crate::automation::track_host_bounds(el, ctx.id, None, None, None);
     el = crate::accessibility::apply_accessibility(el, ctx.props, None);
     wire_standard_events(el, ctx)
 }

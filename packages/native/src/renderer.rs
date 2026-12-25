@@ -7687,6 +7687,7 @@ pub(crate) fn build_host_container(
         element.id,
         selection_start_flag(style),
         paint_reporter(element.id, &element.events(), ctx),
+        style.as_ref().and_then(|s| s.transform.clone()),
     );
 
     // Last, so the thumb paints over the content.
@@ -8774,6 +8775,9 @@ pub(crate) fn apply_styles<E: gpui::Styled>(mut el: E, style: &StyleDesc) -> E {
     }
     if let Some(opacity) = style.opacity {
         el = el.opacity(opacity as f32);
+    }
+    if let Some(transform) = &style.transform {
+        el = el.transform(transform.to_element_transform());
     }
     if let Some(value) = style.cursor.as_deref() {
         match crate::style::parse_cursor_style(value) {

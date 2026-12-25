@@ -2796,7 +2796,39 @@ It is the native equivalent of the CSS property for hiding a retained page.
 
 **Position:** `position` (`"relative"` | `"absolute"`), `top`, `right`, `bottom`, `left`
 
-**Visual:** `background`, `backgroundColor`, `color`, `opacity`, `filter` (images only), `cursor`, `pointerEvents`, `borderRadius`, `borderTopLeftRadius`, `borderTopRightRadius`, `borderBottomLeftRadius`, `borderBottomRightRadius`, `borderWidth`, `borderTopWidth`, `borderRightWidth`, `borderBottomWidth`, `borderLeftWidth`, `borderColor`, `boxShadow`
+**Visual:** `background`, `backgroundColor`, `color`, `opacity`, `filter` (images only), `cursor`, `pointerEvents`, `borderRadius`, `borderTopLeftRadius`, `borderTopRightRadius`, `borderBottomLeftRadius`, `borderBottomRightRadius`, `borderWidth`, `borderTopWidth`, `borderRightWidth`, `borderBottomWidth`, `borderLeftWidth`, `borderColor`, `boxShadow`, `transform`
+
+### Transform (pan and zoom)
+
+`transform` applies a post-layout pan/zoom to a `<div>` or `<text>` subtree
+(GPUI's `ElementTransform`):
+
+```tsx
+<div style={{
+  transform: { translateX: 40, translateY: 10, scaleX: 2, scaleY: 2, originX: 0.5, originY: 0.5 },
+}}>
+  ...
+</div>
+```
+
+All six fields are optional numbers: `translateX`/`translateY` are pixel offsets
+(default `0`), `scaleX`/`scaleY` are scale factors (default `1`), and
+`originX`/`originY` are fractions of the element's bounds (`0` is top-left,
+`0.5` is center; default `0`). Translation and scale compose in CSS order
+(translate, then scale) around `origin`, and nested transforms compose parent
+after child.
+
+Layout is untouched: Taffy lays out in base coordinates and `onLayout` keeps
+reporting the layout box. Paint, clipping, hit-testing, `getElementBounds()`,
+and automation clicks all follow the transformed box. Limits inherited from
+GPUI:
+
+- **No rotation.** Quads and shadows only have their bounds transformed.
+- Only `div` and `text` apply their own `style.transform`; transform other
+  elements by wrapping them in a `<div>`. Keep `<anchored>` overlays outside a
+  transformed subtree.
+- Uniform scale also scales border widths, corner radii and shadow blur;
+  non-uniform scale leaves decoration geometry unscaled.
 
 ### Cursor
 

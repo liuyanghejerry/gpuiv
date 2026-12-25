@@ -234,6 +234,7 @@ export type {
   StateStyleDesc,
   StyleDesc,
   TextRun,
+  TransformStyle,
   SyntaxTheme,
   WindowKeyEventHandlers,
 } from "./types.js"
