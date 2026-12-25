@@ -245,6 +245,51 @@ describe("handleGpuixEvent routing", () => {
     expect(handleGpuixEvent(payload("mouseDown", 42), renderer)).toBe(false)
     expect(container.onEvent).not.toHaveBeenCalled()
   })
+
+  it("forwards physical key code to element and window key handlers when present", () => {
+    const renderer = new StubRenderer()
+    const container = attach(renderer, makeContainer())
+    const elementDown = vi.fn()
+    const elementUp = vi.fn()
+    registerEventHandler(container.eventHandlers, 42, "keyDown", elementDown)
+    registerEventHandler(container.eventHandlers, 42, "keyUp", elementUp)
+
+    expect(
+      handleGpuixEvent(
+        { ...payload("keyDown", 42), key: "s", keyChar: "ß", code: "KeyS", keystrokeId: 11 },
+        renderer
+      )
+    ).toBe(true)
+    expect(elementDown.mock.calls[0][0]).toMatchObject({ key: "s", keyChar: "ß", code: "KeyS" })
+
+    expect(
+      handleGpuixEvent(
+        { ...payload("keyUp", 42), key: "s", code: "KeyS", keystrokeId: 11 },
+        renderer
+      )
+    ).toBe(true)
+    expect(elementUp.mock.calls[0][0]).toMatchObject({ key: "s", code: "KeyS" })
+
+    expect(
+      handleGpuixEvent(
+        { ...payload("windowKeyDown", container.windowKeyEventId), key: "s", code: "KeyS", keystrokeId: 11 },
+        renderer
+      )
+    ).toBe(true)
+    expect(container.onKeyDown.mock.calls[0][0]).toMatchObject({ key: "s", code: "KeyS" })
+
+    expect(
+      handleGpuixEvent(
+        { ...payload("windowKeyUp", container.windowKeyEventId), key: "s", code: "KeyS", keystrokeId: 11 },
+        renderer
+      )
+    ).toBe(true)
+    expect(container.onKeyUp.mock.calls[0][0]).toMatchObject({ key: "s", code: "KeyS" })
+
+    // Synthesized keystrokes carry no physical code.
+    handleGpuixEvent({ ...payload("keyDown", 42), key: "enter", keystrokeId: 12 }, renderer)
+    expect(elementDown.mock.calls[1][0].code).toBeUndefined()
+  })
 })
 
 describe("event handler map cleanup", () => {
