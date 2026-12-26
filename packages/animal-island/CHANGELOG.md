@@ -1,5 +1,20 @@
 # @gpuiv/animal-island
 
+## 0.2.2
+
+### Patch Changes
+
+- Republish with the `@gpuiv/vue` `^0.7.0` dependency.
+- Updated dependencies [d4c0d99]
+- Updated dependencies [206d9f8]
+- Updated dependencies [7dea0f8]
+- Updated dependencies [148ca4c]
+- Updated dependencies [29264de]
+- Updated dependencies [5b42d3d]
+- Updated dependencies [90b6467]
+- Updated dependencies [6f467d6]
+  - @gpuiv/vue@0.7.0
+
 ## 0.2.1
 
 ### Patch Changes

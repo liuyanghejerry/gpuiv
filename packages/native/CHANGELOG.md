@@ -1,5 +1,21 @@
 # @gpuiv/native
 
+## 0.7.0
+
+### Minor Changes
+
+- 206d9f8: Add `renderer.setDockBadge(label)` to set the label on the macOS Dock icon badge and `renderer.setDockBadge(null)` to clear it. The call is a no-op on other platforms. `TestRenderer` records the last label, readable with `getDockBadge()`.
+- 148ca4c: Enable `TestGpuixRenderer` and `hasNativeTestRenderer` on Linux test-support builds (the default `bun run build` and published Linux packages). `createTestApp` and `TestGpuixRenderer` now render through Vulkan/wgpu offscreen readback and capture PNG screenshots on Linux, requiring a Vulkan driver (for example Mesa lavapipe on headless machines). Builds with `--no-default-features` still export a throwing stub and updated error message.
+- 5b42d3d: Add `style.transform` (`{ translateX, translateY, scaleX, scaleY, originX, originY }`) for post-layout pan and zoom of `<div>` and `<text>` subtrees. Layout and `onLayout` sizes are unchanged while paint, clipping, hit-testing, reported element bounds, and automation clicks move and scale together. Rotation is not supported. Omit `originX`/`originY` (default `0`) to transform from the top-left corner, or pass `0.5` for the center.
+- 90b6467: Add `code` (the layout-independent physical key in DOM `KeyboardEvent.code` spelling, such as `"KeyS"` or `"ArrowLeft"`) to key events. It is populated on hardware `keyDown`, `keyUp`, and window key events and omitted on synthesized keystrokes.
+
+### Patch Changes
+
+- 7dea0f8: Clearing or appending to a long list now costs time proportional to its length instead of its square. Clearing 20,000 rows drops from ~140 ms to ~50 ms.
+- 48a7d40: Reuse text measurements across frames. A `<text>` whose content, inherited style and available width did not change is no longer re-shaped and re-wrapped on every frame, so frames over large text trees get cheaper again (a 1,000-row table drops from ~78 ms to ~62 ms per frame). Layout is unchanged.
+- 54c7d92: Make large text trees much cheaper to render. A `<text>` with a string child used to build five GPUI elements every frame (the host, a wrapper for the string, a layout wrapper, a paint canvas and the text); it now builds two, and no longer copies the string or rebuilds its selection key each frame. Layout, selection, search highlights, automation bounds and `getPaintedText()` are unchanged. A frame over 5,000 `<text>` nodes drops from ~103 ms to ~51 ms, and over a 1,000-row table from ~114 ms to ~77 ms.
+- b91bcf6: Update the bundled GPUI to the latest `remorses/zed` `gpuix` branch. The GPUI profiler now allocates its journal buffer only when something writes to it, so idle apps use less memory.
+
 ## 0.6.1
 
 ### Patch Changes
