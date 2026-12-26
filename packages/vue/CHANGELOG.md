@@ -1,5 +1,30 @@
 # @gpuiv/vue
 
+## 0.7.0
+
+### Minor Changes
+
+- d4c0d99: Add `locator.scrollIntoView()` to the automation client. It reveals below-the-fold elements through the same native renderer command as a host ref, in both in-process and live-app automation sessions.
+- 206d9f8: Add `renderer.setDockBadge(label)` to set the label on the macOS Dock icon badge and `renderer.setDockBadge(null)` to clear it. The call is a no-op on other platforms. `TestRenderer` records the last label, readable with `getDockBadge()`.
+- 148ca4c: Enable `TestGpuixRenderer` and `hasNativeTestRenderer` on Linux test-support builds (the default `bun run build` and published Linux packages). `createTestApp` and `TestGpuixRenderer` now render through Vulkan/wgpu offscreen readback and capture PNG screenshots on Linux, requiring a Vulkan driver (for example Mesa lavapipe on headless machines). Builds with `--no-default-features` still export a throwing stub and updated error message.
+- 5b42d3d: Add `style.transform` (`{ translateX, translateY, scaleX, scaleY, originX, originY }`) for post-layout pan and zoom of `<div>` and `<text>` subtrees. Layout and `onLayout` sizes are unchanged while paint, clipping, hit-testing, reported element bounds, and automation clicks move and scale together. Rotation is not supported. Omit `originX`/`originY` (default `0`) to transform from the top-left corner, or pass `0.5` for the center.
+- 90b6467: Add `code` (the layout-independent physical key in DOM `KeyboardEvent.code` spelling, such as `"KeyS"` or `"ArrowLeft"`) to key events. It is populated on hardware `keyDown`, `keyUp`, and window key events and omitted on synthesized keystrokes.
+- 6f467d6: Add a Vue video-player example with Mediabunny and WebCodecs decoding, BGRA live-image uploads, synchronized audio, play/pause, seeking, skip, mute, and keyboard shortcuts. The example accepts a local file or URL and documents the CPU-copy and rotation-metadata limits.
+
+### Patch Changes
+
+- 7dea0f8: Clearing or appending to a long list now costs time proportional to its length instead of its square. Clearing 20,000 rows drops from ~140 ms to ~50 ms.
+- 29264de: Emit a one-time dev-mode warning when a plain scroll `<div>` retains more than 300 children, pointing to `<virtual-list>`. Silent in production (`NODE_ENV=production`).
+- Updated dependencies [206d9f8]
+- Updated dependencies [7dea0f8]
+- Updated dependencies [148ca4c]
+- Updated dependencies [5b42d3d]
+- Updated dependencies [48a7d40]
+- Updated dependencies [54c7d92]
+- Updated dependencies [90b6467]
+- Updated dependencies [b91bcf6]
+  - @gpuiv/native@0.7.0
+
 ## 0.6.1
 
 ### Patch Changes
